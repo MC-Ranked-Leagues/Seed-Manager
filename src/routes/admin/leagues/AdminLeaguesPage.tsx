@@ -69,7 +69,11 @@ export function AdminLeaguesPage() {
         </div>
       </div>
 
-      {isLoading ? <LeagueTableSkeleton /> : <LeagueTable leagues={leagues} />}
+      {isLoading ? (
+        <LeagueTableSkeleton />
+      ) : (
+        <LeagueTable leagues={leagues} settings={settings ?? null} />
+      )}
     </section>
   );
 }

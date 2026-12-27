@@ -21,14 +21,21 @@ import { SlidersHorizontal, Trash, Trophy } from "lucide-react";
 import { useState } from "react";
 import { api } from "@/convex/_generated/api";
 import { type Doc, type Id } from "@/convex/_generated/dataModel";
-import { formatLeagueTimeLimits } from "@/lib/presets";
+import { formatLeagueTimeLimits, getBasePreset } from "@/lib/presets";
 import { AlertDialog } from "./ui/alert-dialog";
 import { DeleteAlert } from "./dialogs/DeleteDialog";
 import { EditLeaguePresetDialog } from "./dialogs/EditLeaguePresetDialog";
 import { Dialog } from "./ui/dialog";
 
-export function LeagueTable({ leagues }: { leagues: Doc<"leagues">[] }) {
+export function LeagueTable({
+  leagues,
+  settings = null,
+}: {
+  leagues: Doc<"leagues">[];
+  settings?: Doc<"settings"> | null;
+}) {
   const deleteLeague = useMutation(api.leagues.deleteLeague);
+  const basePreset = getBasePreset(settings).preset;
   const [isLoading, setIsLoading] = useState(false);
   const [isAlertOpen, setIsAlertOpen] = useState(false);
   const [selectedLeagueId, setSelectedLeagueId] =
@@ -93,6 +100,7 @@ export function LeagueTable({ leagues }: { leagues: Doc<"leagues">[] }) {
       >
         {presetLeague && (
           <EditLeaguePresetDialog
+            basePreset={basePreset}
             league={presetLeague}
             onClose={() => setPresetLeague(null)}
           />
@@ -115,7 +123,7 @@ export function LeagueTable({ leagues }: { leagues: Doc<"leagues">[] }) {
         </TableHeader>
         <TableBody>
           {leagues.map((league) => {
-            const timeLimitLabel = formatLeagueTimeLimits(league);
+            const timeLimitLabel = formatLeagueTimeLimits(league, basePreset);
 
             return (
               <TableRow key={league._id}>

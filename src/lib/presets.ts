@@ -39,9 +39,253 @@ export const PRESET_FLAGS = [
   "REPLACE_ZOMBIE_SPAWNER",
   "READY_TOGGLE",
   "STANDARDIZED_WOODLIGHTS",
+  "FAST_LIVE_REPLAY",
+  "SHOW_OVERWORLD_ICON",
+  "SHOW_BASTION_ICON",
 ] as const;
 
 export type PresetFlag = (typeof PRESET_FLAGS)[number];
+
+export type PresetFlagCategory =
+  "world" | "gameplay" | "dragon" | "interface" | "match";
+
+export const PRESET_FLAG_CATEGORIES: ReadonlyArray<{
+  id: PresetFlagCategory;
+  label: string;
+}> = [
+  { id: "world", label: "World" },
+  { id: "gameplay", label: "Gameplay" },
+  { id: "dragon", label: "Dragon" },
+  { id: "interface", label: "Interface" },
+  { id: "match", label: "Match & replays" },
+];
+
+export const PRESET_FLAG_DETAILS: Record<
+  PresetFlag,
+  { label: string; description: string; category: PresetFlagCategory }
+> = {
+  FILTERED_SEED: {
+    label: "Use filtered seed",
+    description: "Use a filtered random seed when seed inputs are blank.",
+    category: "world",
+  },
+  CLEAN_SPAWN: {
+    label: "Remove block entities from spawn",
+    description:
+      "Removes block entities from dungeons, ocean ruins, and mineshafts near spawn.",
+    category: "world",
+  },
+  GENERATE_ARTIFICIAL_LAVA_POOLS: {
+    label: "Generate artificial lava pools",
+    description: "Generates lava pools around villages and desert temples.",
+    category: "world",
+  },
+  REPLACE_ZOMBIE_SPAWNER: {
+    label: "Replace zombie spawner",
+    description: "Replaces zombie spawners in dungeons with another mob.",
+    category: "world",
+  },
+  STANDARDIZED_WOODLIGHTS: {
+    label: "Standardized portal fire lighting",
+    description: "Standardizes how long lava takes to ignite a nether portal.",
+    category: "world",
+  },
+  MODIFIED_PORTAL_BEHAVIORS: {
+    label: "Modified portal behaviors",
+    description: "Adjusts first overworld and blind nether portal placement.",
+    category: "world",
+  },
+  NO_MONSTER_SPAWN_IN_BASTION: {
+    label: "No monster spawn in bastion",
+    description: "Prevents hostile monsters from spawning in Bastion Remnants.",
+    category: "world",
+  },
+  DISABLE_MINING_FATIGUE: {
+    label: "Disable mining fatigue",
+    description: "Disables the mining fatigue effect from Elder Guardians.",
+    category: "gameplay",
+  },
+  MODIFY_PIGLIN_BARTER: {
+    label: "Modified piglin barters",
+    description:
+      "Adjusts piglin barters for consistent obsidian and ender pearls.",
+    category: "gameplay",
+  },
+  DISABLE_MODIFIED_LOOT_TABLES: {
+    label: "Disable modified loot tables",
+    description:
+      "Disables MCSR Ranked loot table modifications such as ruined portals.",
+    category: "gameplay",
+  },
+  ICARUS: {
+    label: "Icarus mode",
+    description: "Starts the match with 1 Elytra and 64 Firework Rockets.",
+    category: "gameplay",
+  },
+  HALF_HEART: {
+    label: "Half-heart mode",
+    description: "Starts the match with only half a heart (1 HP).",
+    category: "gameplay",
+  },
+  HARDCORE: {
+    label: "Hardcore mode",
+    description: "Locks difficulty to Hard and resets the world on death.",
+    category: "gameplay",
+  },
+  BEGINNER_MODE: {
+    label: "Beginner mode",
+    description:
+      "Enables keep inventory and respawning at the last split position.",
+    category: "gameplay",
+  },
+  PIGLIN_BRUTE_MODE: {
+    label: "Piglin brute mode",
+    description: "Powered by Piglins.",
+    category: "gameplay",
+  },
+  ALLOW_USE_COMMANDS: {
+    label: "Allow cheat commands",
+    description: "Allows players to run cheat commands during the match.",
+    category: "gameplay",
+  },
+  STANDARDIZED_PERCH: {
+    label: "Standardized dragon perch",
+    description:
+      "Ender Dragon perches at roughly the same time for all players.",
+    category: "dragon",
+  },
+  IMMEDIATELY_DRAGON_PERCH: {
+    label: "Dragon perch immediately",
+    description: "Ender Dragon starts perching as fast as possible.",
+    category: "dragon",
+  },
+  DEPRECATED_LOWER_DRAGON_FIRST_NODE: {
+    label: "Lower dragon first node (legacy)",
+    description: "Legacy flag for lowering the dragon's first node height.",
+    category: "dragon",
+  },
+  SHOW_ADVANCEMENT: {
+    label: "Show advancement messages",
+    description: "Broadcasts chat messages when players complete advancements.",
+    category: "interface",
+  },
+  SHOW_FIRST_ADVANCEMENT_ONLY: {
+    label: "Show advancement only once",
+    description:
+      "Only announces each advancement the first time any player completes it.",
+    category: "interface",
+  },
+  RESET_MESSAGE: {
+    label: "Send world reset message",
+    description: "Notifies the room whenever a player resets their world.",
+    category: "interface",
+  },
+  IGT_MODE: {
+    label: "IGT mode",
+    description:
+      "Uses in-game time (IGT) instead of real time (RTA) for final times.",
+    category: "interface",
+  },
+  DISABLE_F3_SCREEN: {
+    label: "Disable F3 screen",
+    description: "Disables the F3 debug screen during the match.",
+    category: "interface",
+  },
+  DISABLE_COPY_LOCATION: {
+    label: "Disable copy location",
+    description: "Blocks F3+C and F3+I for no-calculator runs.",
+    category: "interface",
+  },
+  DISABLE_F3_DEBUGS: {
+    label: "Disable F3 debug features",
+    description: "Disables F3 debug shortcuts except F3+C and F3+I.",
+    category: "interface",
+  },
+  DISPLAY_SEED_TYPE: {
+    label: "Display filtered seed type",
+    description:
+      "Shows the structure type on the countdown screen. Always enabled on export.",
+    category: "interface",
+  },
+  SHOW_OVERWORLD_ICON: {
+    label: "Show overworld seed icon",
+    description: "Displays the overworld structure type icon for the room.",
+    category: "interface",
+  },
+  SHOW_BASTION_ICON: {
+    label: "Show bastion icon",
+    description: "Displays the bastion type icon for the room.",
+    category: "interface",
+  },
+  DISABLE_LIVE_MATCH_GUI: {
+    label: "Disable live match GUI",
+    description: 'Hides the "Current Match" overlay during play.',
+    category: "interface",
+  },
+  REDUCE_WAITING_TIME: {
+    label: "Reduce waiting time",
+    description: "Shortens the match start countdown from 10s to 5s.",
+    category: "match",
+  },
+  DISABLE_FORFEIT: {
+    label: "Disable forfeit",
+    description: "Prevents players from forfeiting the match.",
+    category: "match",
+  },
+  DISABLE_RESET: {
+    label: "Disable reset",
+    description: "Prevents players from resetting their world.",
+    category: "match",
+  },
+  READY_TOGGLE: {
+    label: "Use player ready system",
+    description:
+      "Lets players toggle ready status in the lobby for hosts to see.",
+    category: "match",
+  },
+  FORCE_REJOIN_DISCONNECTION: {
+    label: "Force rejoin after disconnect",
+    description:
+      "Reconnecting after a client restart keeps the player in the match with a reset.",
+    category: "match",
+  },
+  DISABLE_PUBLIC_REPLAY: {
+    label: "Disable public replay",
+    description: "Disables saving the match replay on the server.",
+    category: "match",
+  },
+  OPTIMIZED_LIVE_REPLAY: {
+    label: "Optimized live replay",
+    description:
+      "Omits non-player replay data to reduce bandwidth in large rooms (50+ players).",
+    category: "match",
+  },
+  FAST_LIVE_REPLAY: {
+    label: "Realtime RSA updating",
+    description:
+      "Sends live replay data every second instead of every 5 seconds.",
+    category: "match",
+  },
+};
+
+export const PRESET_GAME_MODES = [
+  { value: "default", label: "Default" },
+  { value: "scout", label: "Scout and Route" },
+  { value: "most", label: "Most%" },
+] as const;
+
+export const PRESET_CHAT_MODES = [
+  { value: 0, label: "All messages" },
+  { value: 1, label: "Emoji only" },
+  { value: 2, label: "Disabled" },
+] as const;
+
+export const PRESET_BOT_DIFFICULTIES = [
+  { value: "RANDOM", label: "Random" },
+  { value: "EASY", label: "Easy" },
+  { value: "NORMAL", label: "Normal" },
+  { value: "HARD", label: "Hard" },
+] as const;
 
 export type Preset = ReturnType<typeof createPreset>;
 
@@ -84,6 +328,10 @@ const LEAGUE_TIME_LIMIT_AFTER_FIRST_COMPLETION_SECONDS: Partial<
   1: 240,
   2: 300,
   3: 330,
+  4: 0,
+  5: 0,
+  6: 0,
+  7: 0,
 };
 
 // Bits of the room's "Display Seed Type" buttons. Ranked has no jungle
@@ -120,6 +368,7 @@ function createPreset() {
       timeAttack: 0,
       lowerNodeHeight: 0,
       slowmodeTime: 1,
+      chatMode: 0,
       seedType: { value: 0 },
       bastionType: { value: 15 },
       gameMode: { type: "default" },
@@ -143,20 +392,46 @@ export function getBasePreset(settings: Doc<"settings"> | null) {
   };
 }
 
-export function getLeagueTimeLimit(league: Doc<"leagues">) {
+export function getLeagueTimeLimit(
+  league: Doc<"leagues">,
+  basePreset?: Preset
+) {
   return (
     league.presetTimeLimit ??
     LEAGUE_TIME_LIMIT_SECONDS[league.leagueNumber] ??
+    basePreset?.option.timeLimit ??
     0
   );
 }
 
-export function getLeagueTimeLimitAfterFirstCompletion(league: Doc<"leagues">) {
+export function getLeagueTimeLimitAfterFirstCompletion(
+  league: Doc<"leagues">,
+  basePreset?: Preset
+) {
   return (
     league.presetTimeLimitAfterFirstCompletion ??
     LEAGUE_TIME_LIMIT_AFTER_FIRST_COMPLETION_SECONDS[league.leagueNumber] ??
+    basePreset?.option.timeAttack ??
     0
   );
+}
+
+export function formatPresetMinutesInput(seconds: number) {
+  return String(Number((seconds / 60).toFixed(4)));
+}
+
+export function parsePresetMinutesInput(value: string) {
+  const trimmed = value.trim();
+  if (trimmed === "") {
+    return 0;
+  }
+
+  const parsed = Number(trimmed);
+  if (!Number.isFinite(parsed) || parsed < 0) {
+    return null;
+  }
+
+  return Math.round(parsed * 60);
 }
 
 export function formatPresetTimeLimit(seconds: number) {
@@ -178,9 +453,12 @@ export function formatPresetTimeLimit(seconds: number) {
   return `${minutes} min ${remainingSeconds} sec`;
 }
 
-export function formatLeagueTimeLimits(league: Doc<"leagues">) {
-  const timeLimit = getLeagueTimeLimit(league);
-  const afterFirst = getLeagueTimeLimitAfterFirstCompletion(league);
+export function formatLeagueTimeLimits(
+  league: Doc<"leagues">,
+  basePreset?: Preset
+) {
+  const timeLimit = getLeagueTimeLimit(league, basePreset);
+  const afterFirst = getLeagueTimeLimitAfterFirstCompletion(league, basePreset);
 
   if (afterFirst === 0) {
     return formatPresetTimeLimit(timeLimit);
@@ -204,12 +482,21 @@ export function getLeaguePreset(
       ...preset,
       option: {
         ...preset.option,
-        timeLimit: getLeagueTimeLimit(league),
-        timeAttack: getLeagueTimeLimitAfterFirstCompletion(league),
+        timeLimit: getLeagueTimeLimit(league, preset),
+        timeAttack: getLeagueTimeLimitAfterFirstCompletion(league, preset),
       },
     },
     nameFormat,
   };
+}
+
+export function isPresetFlagEffective(preset: Preset, flag: PresetFlag) {
+  return flag === "DISPLAY_SEED_TYPE" || hasPresetFlag(preset, flag);
+}
+
+export function countEnabledPresetFlags(preset: Preset) {
+  return PRESET_FLAGS.filter((flag) => isPresetFlagEffective(preset, flag))
+    .length;
 }
 
 export function parsePreset(json: string): Preset | null {
@@ -222,8 +509,7 @@ export function parsePreset(json: string): Preset | null {
 }
 
 export function formatPresetFlag(flag: PresetFlag) {
-  const label = flag.toLowerCase().replace(/_/g, " ");
-  return label.charAt(0).toUpperCase() + label.slice(1);
+  return PRESET_FLAG_DETAILS[flag].label;
 }
 
 function flagBit(flag: PresetFlag) {
@@ -244,11 +530,13 @@ export function setPresetFlag(
   enabled: boolean
 ): Preset {
   const { group, mask } = flagBit(flag);
-  const list = preset.option.flag.list.map((item, index) =>
-    index === group
+  const nextLength = Math.max(preset.option.flag.list.length, group + 1);
+  const list = Array.from({ length: nextLength }, (_, index) => {
+    const item = preset.option.flag.list[index] ?? { value: 0 };
+    return index === group
       ? { value: enabled ? item.value | mask : item.value & ~mask }
-      : item
-  );
+      : item;
+  });
   return { ...preset, option: { ...preset.option, flag: { list } } };
 }
 

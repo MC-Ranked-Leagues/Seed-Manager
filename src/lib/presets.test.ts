@@ -1,10 +1,18 @@
 import { describe, expect, test } from "vitest";
 import type { Doc } from "@/convex/_generated/dataModel";
 import {
+  PRESET_FLAGS,
+  PRESET_FLAG_DETAILS,
+  countEnabledPresetFlags,
   formatLeagueTimeLimits,
+  formatPresetMinutesInput,
+  getDefaultPreset,
   getLeaguePreset,
   getLeagueTimeLimit,
   getLeagueTimeLimitAfterFirstCompletion,
+  hasPresetFlag,
+  parsePresetMinutesInput,
+  setPresetFlag,
 } from "@/lib/presets";
 
 function makeLeague(
@@ -91,5 +99,53 @@ describe("league preset time limits", () => {
         })
       )
     ).toBe("No limit");
+  });
+
+  test("falls back to base preset limits for leagues without hardcoded defaults", () => {
+    const base = {
+      ...getDefaultPreset(),
+      option: {
+        ...getDefaultPreset().option,
+        timeLimit: 1500,
+        timeAttack: 360,
+      },
+    };
+    const settings = {
+      basePreset: JSON.stringify(base),
+    } as Doc<"settings">;
+
+    const league8 = getLeaguePreset(settings, makeLeague(8)).preset;
+    expect(league8.option.timeLimit).toBe(1500);
+    expect(league8.option.timeAttack).toBe(360);
+
+    // League 4 keeps its explicit MCRL default (20m, no post-1st limit).
+    const league4 = getLeaguePreset(settings, makeLeague(4)).preset;
+    expect(league4.option.timeLimit).toBe(1200);
+    expect(league4.option.timeAttack).toBe(0);
+  });
+
+  test("handles high-bit 6.1.1 flags even when flag.list only has one entry", () => {
+    const shortPreset = {
+      ...getDefaultPreset(),
+      option: {
+        ...getDefaultPreset().option,
+        flag: { list: [{ value: 1 }] },
+      },
+    };
+
+    const updated = setPresetFlag(shortPreset, "FAST_LIVE_REPLAY", true);
+    expect(updated.option.flag.list).toHaveLength(2);
+    expect(hasPresetFlag(updated, "FAST_LIVE_REPLAY")).toBe(true);
+    expect(hasPresetFlag(updated, "FILTERED_SEED")).toBe(true);
+  });
+
+  test("defines metadata for every flag and parses minute inputs cleanly", () => {
+    expect(Object.keys(PRESET_FLAG_DETAILS)).toHaveLength(PRESET_FLAGS.length);
+    expect(countEnabledPresetFlags(getDefaultPreset())).toBe(16);
+
+    expect(parsePresetMinutesInput("")).toBe(0);
+    expect(parsePresetMinutesInput("5.5")).toBe(330);
+    expect(parsePresetMinutesInput("-1")).toBeNull();
+    expect(formatPresetMinutesInput(330)).toBe("5.5");
   });
 });

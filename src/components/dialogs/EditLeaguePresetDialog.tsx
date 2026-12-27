@@ -19,42 +19,31 @@ import {
 import { Input } from "@/components/ui/input";
 import { getErrorMessage } from "@/lib/errors";
 import {
+  formatPresetMinutesInput,
   getLeagueTimeLimit,
   getLeagueTimeLimitAfterFirstCompletion,
+  parsePresetMinutesInput,
+  type Preset,
 } from "@/lib/presets";
-
-function formatMinutesInput(seconds: number) {
-  return String(Number((seconds / 60).toFixed(4)));
-}
-
-function parseMinutesInput(value: string) {
-  const trimmed = value.trim();
-  if (trimmed === "") {
-    return 0;
-  }
-
-  const parsed = Number(trimmed);
-  if (!Number.isFinite(parsed) || parsed < 0) {
-    return null;
-  }
-
-  return Math.round(parsed * 60);
-}
 
 export function EditLeaguePresetDialog({
   league,
+  basePreset,
   onClose,
 }: {
   league: Doc<"leagues">;
+  basePreset?: Preset;
   onClose: () => void;
 }) {
   const updateLeaguePreset = useMutation(api.leagues.updateLeaguePreset);
   const [timeLimitMinutes, setTimeLimitMinutes] = useState(() =>
-    formatMinutesInput(getLeagueTimeLimit(league))
+    formatPresetMinutesInput(getLeagueTimeLimit(league, basePreset))
   );
   const [afterFirstCompletionMinutes, setAfterFirstCompletionMinutes] =
     useState(() =>
-      formatMinutesInput(getLeagueTimeLimitAfterFirstCompletion(league))
+      formatPresetMinutesInput(
+        getLeagueTimeLimitAfterFirstCompletion(league, basePreset)
+      )
     );
   const [error, setError] = useState<string>();
   const [isSaving, setIsSaving] = useState(false);
@@ -62,8 +51,8 @@ export function EditLeaguePresetDialog({
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const presetTimeLimit = parseMinutesInput(timeLimitMinutes);
-    const presetTimeLimitAfterFirstCompletion = parseMinutesInput(
+    const presetTimeLimit = parsePresetMinutesInput(timeLimitMinutes);
+    const presetTimeLimitAfterFirstCompletion = parsePresetMinutesInput(
       afterFirstCompletionMinutes
     );
 
