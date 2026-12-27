@@ -16,7 +16,11 @@ const updateBasePreset = makeFunctionReference<
 
 const updateLeaguePreset = makeFunctionReference<
   "mutation",
-  { leagueId: Id<"leagues">; presetTimeLimit: number },
+  {
+    leagueId: Id<"leagues">;
+    presetTimeLimit: number;
+    presetTimeLimitAfterFirstCompletion: number;
+  },
   null
 >("leagues:updateLeaguePreset");
 
@@ -55,19 +59,38 @@ test("lets only admins save the base preset and league time limits", async () =>
     preset: JSON.stringify({ option: { flag: { list: [{ value: 1 }] } } }),
     presetNameFormat: "L{league} - #{number}",
   };
-  const timeLimit = { leagueId, presetTimeLimit: 900 };
+  const timeLimits = {
+    leagueId,
+    presetTimeLimit: 1200,
+    presetTimeLimitAfterFirstCompletion: 330,
+  };
 
   await expect(host.mutation(updateBasePreset, base)).rejects.toThrow();
-  await expect(host.mutation(updateLeaguePreset, timeLimit)).rejects.toThrow();
+  await expect(host.mutation(updateLeaguePreset, timeLimits)).rejects.toThrow();
   await expect(
     admin.mutation(updateBasePreset, { ...base, preset: '{"option":{}}' })
   ).rejects.toThrow();
   await expect(
-    admin.mutation(updateLeaguePreset, { leagueId, presetTimeLimit: -1 })
+    admin.mutation(updateLeaguePreset, {
+      ...timeLimits,
+      presetTimeLimit: -1,
+    })
+  ).rejects.toThrow();
+  await expect(
+    admin.mutation(updateLeaguePreset, {
+      ...timeLimits,
+      presetTimeLimitAfterFirstCompletion: -1,
+    })
+  ).rejects.toThrow();
+  await expect(
+    admin.mutation(updateLeaguePreset, {
+      ...timeLimits,
+      presetTimeLimitAfterFirstCompletion: 24 * 60 * 60 + 1,
+    })
   ).rejects.toThrow();
 
   await admin.mutation(updateBasePreset, base);
-  await admin.mutation(updateLeaguePreset, timeLimit);
+  await admin.mutation(updateLeaguePreset, timeLimits);
 
   const { settings, league, logs } = await t.run(async (ctx) => ({
     settings: await ctx.db.get("settings", settingsId),
@@ -78,9 +101,18 @@ test("lets only admins save the base preset and league time limits", async () =>
     basePreset: base.preset,
     presetNameFormat: base.presetNameFormat,
   });
-  expect(league).toMatchObject({ presetTimeLimit: 900 });
+  expect(league).toMatchObject({
+    presetTimeLimit: 1200,
+    presetTimeLimitAfterFirstCompletion: 330,
+  });
   expect(logs).toMatchObject([
     { eventType: "preset.updated", actorId: adminId },
-    { eventType: "league.updated", actorId: adminId, targetId: leagueId },
+    {
+      eventType: "league.updated",
+      actorId: adminId,
+      targetId: leagueId,
+      summary:
+        "Set League One preset time limit to 20 minutes and after 1st completion to 5 min 30 sec.",
+    },
   ]);
 });

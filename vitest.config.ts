@@ -1,6 +1,16 @@
+import path from "path";
 import { configDefaults, defineConfig } from "vitest/config";
 
 export default defineConfig({
+  resolve: {
+    alias: [
+      {
+        find: "@/convex",
+        replacement: path.resolve(__dirname, "convex"),
+      },
+      { find: "@", replacement: path.resolve(__dirname, "src") },
+    ],
+  },
   test: {
     projects: [
       {

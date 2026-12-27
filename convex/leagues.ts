@@ -186,10 +186,30 @@ export const deleteLeague = mutation({
 
 const MAX_PRESET_TIME_LIMIT = 24 * 60 * 60;
 
+function formatPresetDuration(seconds: number) {
+  if (seconds === 0) {
+    return "no limit";
+  }
+
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+
+  if (remainingSeconds === 0) {
+    return `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
+  }
+
+  if (minutes === 0) {
+    return `${remainingSeconds} ${remainingSeconds === 1 ? "second" : "seconds"}`;
+  }
+
+  return `${minutes} min ${remainingSeconds} sec`;
+}
+
 export const updateLeaguePreset = mutation({
   args: {
     leagueId: v.id("leagues"),
     presetTimeLimit: v.number(),
+    presetTimeLimitAfterFirstCompletion: v.number(),
   },
   handler: async (ctx, args) => {
     const admin = await requireAdmin(ctx);
@@ -205,16 +225,21 @@ export const updateLeaguePreset = mutation({
     if (
       !Number.isSafeInteger(args.presetTimeLimit) ||
       args.presetTimeLimit < 0 ||
-      args.presetTimeLimit > MAX_PRESET_TIME_LIMIT
+      args.presetTimeLimit > MAX_PRESET_TIME_LIMIT ||
+      !Number.isSafeInteger(args.presetTimeLimitAfterFirstCompletion) ||
+      args.presetTimeLimitAfterFirstCompletion < 0 ||
+      args.presetTimeLimitAfterFirstCompletion > MAX_PRESET_TIME_LIMIT
     ) {
       throw new ConvexError({
         code: "INVALID_PRESET",
-        message: "Time limit must be between 0 and 24 hours",
+        message: "Time limits must be between 0 and 24 hours",
       });
     }
 
     await ctx.db.patch("leagues", league._id, {
       presetTimeLimit: args.presetTimeLimit,
+      presetTimeLimitAfterFirstCompletion:
+        args.presetTimeLimitAfterFirstCompletion,
     });
 
     await writeLog(ctx, {
@@ -224,7 +249,7 @@ export const updateLeaguePreset = mutation({
       targetType: "league",
       targetId: league._id,
       targetLabel: league.leagueName,
-      summary: `Set the preset time limit for ${league.leagueName} to ${args.presetTimeLimit / 60} minutes.`,
+      summary: `Set ${league.leagueName} preset time limit to ${formatPresetDuration(args.presetTimeLimit)} and after 1st completion to ${formatPresetDuration(args.presetTimeLimitAfterFirstCompletion)}.`,
     });
   },
 });

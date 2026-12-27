@@ -43,7 +43,7 @@ League pages show assigned, non-expired seeds. Used seeds remain on the active-w
 - `/app/admin/users/pending` and `:userId` — pending-user activation.
 - `/app/admin/seeds` — league/week archive with session-unlocked modifications.
 - `/app/admin/seeds/:seedId` — admin seed detail placeholder.
-- `/app/admin/leagues` — league management, active counters, the shared base room preset, and each league's preset time limit.
+- `/app/admin/leagues` — league management, active counters, the shared base room preset, and each league's preset time limits.
 - `/app/admin/logs` — searchable administrative audit history.
 
 The admin seed archive can edit seed values, type, and used state; reorder seeds; add used seeds to past weeks; and hard-delete current or historical seeds with their comments. Its session unlock is a client safety mechanism; every mutation remains server-authorized and material changes are logged.

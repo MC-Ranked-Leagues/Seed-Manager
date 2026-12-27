@@ -119,6 +119,7 @@ All archive mutations are server-authorized and logged. Enabling the client-side
 - `seedCount`: active non-expired seeds
 - `usedSeedCount`: active non-expired seeds marked used
 - optional `presetTimeLimit`: room preset time limit in seconds
+- optional `presetTimeLimitAfterFirstCompletion`: room preset time limit after first completion in seconds (`timeAttack`)
 
 ### `settings`
 

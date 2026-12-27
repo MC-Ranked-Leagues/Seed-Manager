@@ -21,7 +21,7 @@ import { SlidersHorizontal, Trash, Trophy } from "lucide-react";
 import { useState } from "react";
 import { api } from "@/convex/_generated/api";
 import { type Doc, type Id } from "@/convex/_generated/dataModel";
-import { getLeagueTimeLimit } from "@/lib/presets";
+import { formatLeagueTimeLimits } from "@/lib/presets";
 import { AlertDialog } from "./ui/alert-dialog";
 import { DeleteAlert } from "./dialogs/DeleteDialog";
 import { EditLeaguePresetDialog } from "./dialogs/EditLeaguePresetDialog";
@@ -115,17 +115,7 @@ export function LeagueTable({ leagues }: { leagues: Doc<"leagues">[] }) {
         </TableHeader>
         <TableBody>
           {leagues.map((league) => {
-            const timeLimit = getLeagueTimeLimit(league);
-            const minutes = Math.floor(timeLimit / 60);
-            const seconds = timeLimit % 60;
-            const timeLimitLabel =
-              timeLimit === 0
-                ? "No limit"
-                : seconds === 0
-                  ? `${minutes} min`
-                  : minutes === 0
-                    ? `${seconds} sec`
-                    : `${minutes} min ${seconds} sec`;
+            const timeLimitLabel = formatLeagueTimeLimits(league);
 
             return (
               <TableRow key={league._id}>
